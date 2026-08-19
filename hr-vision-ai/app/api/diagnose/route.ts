@@ -1,9 +1,9 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { SYSTEM_PROMPT, buildUserPrompt } from "@/lib/systemPrompt";
 
 export const runtime = "nodejs";
 
-// 使用目前穩定且免費層支援的 Gemini 1.5 Flash 模型
+// 使用目前標準且穩定的 Gemini 1.5 Flash 模型
 const MODEL = "gemini-1.5-flash";
 
 export async function POST(req: Request) {
@@ -29,23 +29,23 @@ export async function POST(req: Request) {
     );
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({
+    model: MODEL,
+    systemInstruction: SYSTEM_PROMPT,
+  });
+
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        const response = await ai.models.generateContentStream({
-          model: MODEL,
-          contents: buildUserPrompt(message, domains),
-          config: {
-            systemInstruction: SYSTEM_PROMPT,
-            maxOutputTokens: 4096,
-          },
-        });
+        const result = await model.generateContentStream(
+          buildUserPrompt(message, domains)
+        );
 
-        for await (const chunk of response) {
-          const text = chunk.text;
+        for await (const chunk of result.stream) {
+          const text = chunk.text();
           if (text) controller.enqueue(encoder.encode(text));
         }
 
