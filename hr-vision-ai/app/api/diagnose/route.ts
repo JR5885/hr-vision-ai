@@ -3,9 +3,8 @@ import { SYSTEM_PROMPT, buildUserPrompt } from "@/lib/systemPrompt";
 
 export const runtime = "nodejs";
 
-// Advanced-reasoning model — good fit for a long, structured, bilingual
-// strategic analysis. Swap for a newer/faster Gemini model id as needed.
-const MODEL = "gemini-2.5-pro";
+// 使用目前穩定且免費層支援的 Gemini 1.5 Flash 模型
+const MODEL = "gemini-1.5-flash";
 
 export async function POST(req: Request) {
   let body: { message?: string; domains?: string[] };
@@ -61,7 +60,6 @@ export async function POST(req: Request) {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
-      "X-Content-Type-Options": "nosniff",
     },
   });
 }
